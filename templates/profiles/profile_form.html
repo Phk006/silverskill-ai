@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == "edit" %}Edit profile{% else %}Create profile{% endif %} | SilverSkill{% endblock %}
+{% block content %}
+  <section class="mx-auto max-w-2xl px-4 py-12">
+    <div class="rounded-lg border border-stone-200 bg-white p-6 shadow-sm">
+      <h1 class="text-3xl font-black">{% if mode == "edit" %}Edit retiree profile{% else %}Create retiree profile{% endif %}</h1>
+      <p class="mt-2 text-stone-600">Profiles require admin approval before they appear publicly.</p>
+      <form method="post" class="mt-6 grid gap-4">
+        {% csrf_token %}
+        {% include "includes/form.html" %}
+        <button class="rounded-lg bg-sage px-5 py-3 font-black text-white" type="submit">Save profile</button>
+      </form>
+    </div>
+  </section>
+{% endblock %}

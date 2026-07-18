@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SilverSkill{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: "#1f2933",
+              sage: "#0f766e",
+              ember: "#c2410c"
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      input, select, textarea {
+        width: 100%;
+        border: 1px solid #d6d3d1;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+      }
+      input:focus, select:focus, textarea:focus {
+        outline: 3px solid rgba(15, 118, 110, 0.18);
+        border-color: #0f766e;
+      }
+      @keyframes floatIn {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      main { animation: floatIn .45s ease both; }
+      .chat-hidden { display: none; }
+    </style>
+  </head>
+  <body class="min-h-screen bg-stone-50 text-ink">
+    <header class="sticky top-0 z-20 border-b border-stone-200 bg-stone-50/90 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+        <a href="{% url 'home' %}" class="flex items-center gap-3 font-black">
+          <span class="grid h-10 w-10 place-items-center rounded-lg bg-sage text-white">S</span>
+          <span>SilverSkill</span>
+        </a>
+        <nav class="flex items-center gap-4 text-sm font-bold text-stone-600">
+          <a class="hover:text-ink" href="{% url 'home' %}">Browse</a>
+          <a class="hover:text-ink" href="{% url 'documents' %}">Documents</a>
+          {% if user.is_authenticated %}
+            <a class="hover:text-ink" href="{% url 'dashboard' %}">Dashboard</a>
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button class="hover:text-ink" type="submit">Logout</button>
+            </form>
+          {% else %}
+            <a class="hover:text-ink" href="{% url 'login' %}">Login</a>
+            <a class="rounded-lg bg-sage px-4 py-2 text-white hover:bg-teal-800" href="{% url 'signup' %}">Sign up</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="mx-auto mt-4 max-w-6xl px-4">
+        {% for message in messages %}
+          <div class="rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-bold text-teal-900">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer id="contact" class="border-t border-stone-200 bg-white">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm text-stone-600">
+        <p><strong class="text-ink">Contact:</strong> <a class="font-black text-sage" href="mailto:hkprajwal78@gmail.com">hkprajwal78@gmail.com</a></p>
+        <p>SilverSkill MVP - retired expertise, ready on demand.</p>
+      </div>
+    </footer>
+
+    <section class="fixed bottom-4 right-4 z-40 w-[calc(100vw-2rem)] max-w-sm">
+      <div id="chatPanel" class="chat-hidden overflow-hidden rounded-lg border border-stone-200 bg-white shadow-2xl">
+        <div class="flex items-center justify-between bg-sage px-4 py-3 text-white">
+          <div>
+            <p class="text-sm font-black">SilverSkill Assistant</p>
+            <p class="text-xs text-teal-50">Ask about signup, requests, trust, or launch.</p>
+          </div>
+          <button id="chatClose" class="grid h-8 w-8 place-items-center rounded-lg bg-white/15 font-black" type="button" aria-label="Close chat">x</button>
+        </div>
+        <div id="chatMessages" class="grid max-h-80 gap-3 overflow-y-auto p-4 text-sm">
+          <div class="rounded-lg bg-stone-100 p-3 text-stone-700">Hi, I can help you understand how SilverSkill works.</div>
+        </div>
+        <form id="chatForm" class="flex gap-2 border-t border-stone-200 p-3">
+          <input id="chatInput" class="min-w-0 flex-1" autocomplete="off" placeholder="Ask a question..." required>
+          <button class="rounded-lg bg-sage px-4 py-2 font-black text-white" type="submit">Send</button>
+        </form>
+      </div>
+      <button id="chatToggle" class="ml-auto flex items-center gap-2 rounded-lg bg-ink px-4 py-3 font-black text-white shadow-xl" type="button">
+        <span>AI Help</span>
+      </button>
+    </section>
+
+    <script>
+      const chatPanel = document.getElementById("chatPanel");
+      const chatToggle = document.getElementById("chatToggle");
+      const chatClose = document.getElementById("chatClose");
+      const chatForm = document.getElementById("chatForm");
+      const chatInput = document.getElementById("chatInput");
+      const chatMessages = document.getElementById("chatMessages");
+      let chatSessionId = localStorage.getItem("silverskill_chat_session") || "";
+
+      function addChatMessage(text, sender) {
+        const bubble = document.createElement("div");
+        bubble.className = sender === "user"
+          ? "ml-8 rounded-lg bg-sage p-3 text-white"
+          : "mr-8 rounded-lg bg-stone-100 p-3 text-stone-700";
+        bubble.textContent = text;
+        chatMessages.appendChild(bubble);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      chatToggle.addEventListener("click", () => {
+        chatPanel.classList.remove("chat-hidden");
+        chatToggle.classList.add("chat-hidden");
+        chatInput.focus();
+      });
+
+      chatClose.addEventListener("click", () => {
+        chatPanel.classList.add("chat-hidden");
+        chatToggle.classList.remove("chat-hidden");
+      });
+
+      chatForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const message = chatInput.value.trim();
+        if (!message) return;
+        addChatMessage(message, "user");
+        chatInput.value = "";
+        addChatMessage("Thinking...", "assistant");
+        const thinking = chatMessages.lastElementChild;
+        try {
+          const response = await fetch("{% url 'assistant_chat' %}", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message, session_id: chatSessionId })
+          });
+          const data = await response.json();
+          if (data.session_id) {
+            chatSessionId = data.session_id;
+            localStorage.setItem("silverskill_chat_session", chatSessionId);
+          }
+          thinking.textContent = data.reply || "I could not answer that yet. Please email hkprajwal78@gmail.com.";
+        } catch (error) {
+          thinking.textContent = "Chat is temporarily unavailable. Please email hkprajwal78@gmail.com.";
+        }
+      });
+    </script>
+  </body>
+</html>

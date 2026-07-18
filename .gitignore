@@ -1,0 +1,11 @@
+.venv/
+vendor/
+tmp/
+pip-cache/
+chrome-profile/
+edge-profile/
+db.sqlite3
+*.log
+__pycache__/
+*.pyc
+staticfiles/

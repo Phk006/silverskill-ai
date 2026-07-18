@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}SilverSkill | Earn with Experience{% endblock %}
+{% block content %}
+  <section class="relative overflow-hidden border-b border-stone-200">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_80%_10%,rgba(15,118,110,.18),transparent_32%),radial-gradient(circle_at_20%_80%,rgba(194,65,12,.14),transparent_28%)]"></div>
+    <div class="relative mx-auto grid min-h-[560px] max-w-6xl items-center gap-10 px-4 py-16 lg:grid-cols-[1.1fr_.9fr]">
+      <div>
+        <p class="mb-3 text-sm font-black uppercase text-sage">Earn with Experience</p>
+        <h1 class="max-w-3xl text-5xl font-black leading-none tracking-normal md:text-7xl">Hire trusted retired professionals.</h1>
+        <p class="mt-5 max-w-2xl text-lg text-stone-600">A lean marketplace where retirees create profiles, list services, and clients request expert help without payment complexity on day one.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="#services" class="rounded-lg bg-sage px-5 py-3 font-black text-white hover:bg-teal-800">Browse services</a>
+          <a href="{% url 'signup' %}" class="rounded-lg border border-stone-300 bg-white px-5 py-3 font-black hover:border-sage">Join as retiree</a>
+          <a href="#contact" class="rounded-lg border border-stone-300 bg-white px-5 py-3 font-black hover:border-sage">Contact founder</a>
+        </div>
+      </div>
+      <div class="grid gap-4">
+        <div class="animate-pulse rounded-lg border border-stone-200 bg-white p-5 shadow-xl">
+          <p class="text-sm font-black text-ember">MVP marketplace</p>
+          <strong class="mt-2 block text-3xl">Request-based hiring first.</strong>
+          <p class="mt-2 text-stone-600">No overengineering. Profiles, services, search, requests, approval.</p>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="rounded-lg border border-stone-200 bg-white p-4 shadow-sm">
+            <strong class="text-2xl">{{ approved_profiles_count }}</strong>
+            <p class="text-sm text-stone-600">Approved profiles</p>
+          </div>
+          <div class="rounded-lg border border-stone-200 bg-white p-4 shadow-sm">
+            <strong class="text-2xl">{{ approved_services_count }}</strong>
+            <p class="text-sm text-stone-600">Services</p>
+          </div>
+          <div class="rounded-lg border border-stone-200 bg-white p-4 shadow-sm">
+            <strong class="text-2xl">{{ request_count }}</strong>
+            <p class="text-sm text-stone-600">Requests</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="mx-auto max-w-6xl px-4 py-10">
+    <form class="grid gap-3 rounded-lg border border-stone-200 bg-white p-4 shadow-sm md:grid-cols-[1fr_220px_auto]">
+      <input class="rounded-lg border border-stone-300 px-4 py-3" name="q" value="{{ query }}" placeholder="Search finance, teaching, mentoring...">
+      <select class="rounded-lg border border-stone-300 px-4 py-3" name="category">
+        <option value="">All categories</option>
+        {% for value, label in categories %}
+          <option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button class="rounded-lg bg-ink px-5 py-3 font-black text-white" type="submit">Search</button>
+    </form>
+
+    <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {% for service in services %}
+        <article class="grid gap-4 rounded-lg border border-stone-200 bg-white p-5 shadow-sm">
+          <div>
+            <span class="rounded-full bg-teal-50 px-3 py-1 text-xs font-black text-sage">{{ service.category }}</span>
+            <h2 class="mt-3 text-xl font-black">{{ service.title }}</h2>
+            <p class="mt-2 text-sm text-stone-600">{{ service.description|truncatewords:24 }}</p>
+          </div>
+          <div>
+            <p class="font-black">{{ service.user.profile.profession }}</p>
+            <p class="text-sm text-stone-600">{{ service.user.profile.experience_years }} years experience</p>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <strong class="text-xl">${{ service.price }}</strong>
+            <a href="{% url 'service_detail' service.pk %}" class="rounded-lg bg-sage px-4 py-2 font-black text-white hover:bg-teal-800">View</a>
+          </div>
+        </article>
+      {% empty %}
+        <div class="rounded-lg border border-stone-200 bg-white p-6 md:col-span-2 lg:col-span-3">
+          <h2 class="text-xl font-black">No approved services yet.</h2>
+          <p class="mt-2 text-stone-600">Create seed data or approve new listings in the admin panel.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}
